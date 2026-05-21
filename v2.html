@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus — Intelligent Workflow Automation</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-deep:#050b18;
+  --bg-dark:#0a1628;
+  --bg-card:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.08);
+  --border-bright:rgba(99,179,255,0.3);
+  --blue-500:#3b99f5;
+  --blue-400:#60b4ff;
+  --blue-300:#93c9ff;
+  --accent:#00d4ff;
+  --text-primary:#f0f6ff;
+  --text-secondary:#8ba8c7;
+  --text-muted:#4d6a87;
+}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,'Segoe UI',system-ui,sans-serif;background:var(--bg-deep);color:var(--text-primary);line-height:1.6;overflow-x:hidden}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:72px;background:rgba(5,11,24,0.75);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:10px;font-size:1.2rem;font-weight:700;color:var(--text-primary);text-decoration:none;letter-spacing:-0.02em}
+.logo-mark{width:32px;height:32px;background:linear-gradient(135deg,var(--blue-500),var(--accent));border-radius:8px;display:grid;place-items:center;font-size:1rem}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-links a{color:var(--text-secondary);text-decoration:none;font-size:.875rem;transition:color .2s}
+.nav-links a:hover{color:var(--text-primary)}
+.nav-actions{display:flex;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:8px;font-size:.875rem;font-weight:600;text-decoration:none;cursor:pointer;border:none;transition:all .2s}
+.btn-ghost{background:transparent;color:var(--text-secondary);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text-primary);border-color:var(--border-bright)}
+.btn-primary{background:linear-gradient(135deg,var(--blue-500),var(--accent));color:#fff;position:relative;overflow:hidden}
+.btn-primary::after{content:'';position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .2s}
+.btn-primary:hover::after{opacity:.1}
+.btn-lg{padding:14px 28px;font-size:.95rem;border-radius:10px}
+
+/* hero */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding-top:72px;position:relative;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:float 8s ease-in-out infinite}
+.orb-1{width:600px;height:600px;background:var(--blue-500);opacity:.12;top:-200px;right:-80px}
+.orb-2{width:400px;height:400px;background:var(--accent);opacity:.08;bottom:-100px;left:20%;animation-delay:-3s}
+.orb-3{width:280px;height:280px;background:#6366f1;opacity:.07;top:35%;left:8%;animation-delay:-6s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(24px,-18px) scale(1.04)}66%{transform:translate(-16px,26px) scale(.96)}}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(59,153,245,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(59,153,245,.05) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,transparent 30%,black 80%)}
+
+.hero-content{padding:80px 40px 80px 80px;position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;background:rgba(59,153,245,.1);border:1px solid rgba(59,153,245,.3);border-radius:100px;font-size:.78rem;color:var(--blue-300);margin-bottom:28px}
+.badge-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+h1.hero-title{font-size:clamp(2.4rem,4vw,3.8rem);font-weight:800;line-height:1.1;letter-spacing:-.04em;margin-bottom:24px}
+.grad{background:linear-gradient(135deg,var(--blue-300),var(--accent) 50%,var(--blue-400));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{font-size:1.05rem;color:var(--text-secondary);max-width:460px;margin-bottom:36px;line-height:1.75}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:48px}
+.hero-stats{display:flex;gap:40px;padding-top:32px;border-top:1px solid var(--border)}
+.stat-val{font-size:1.7rem;font-weight:800;letter-spacing:-.03em;background:linear-gradient(135deg,var(--text-primary),var(--blue-300));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-lbl{font-size:.75rem;color:var(--text-muted);margin-top:2px}
+
+/* dashboard mockup */
+.hero-visual{padding:80px 80px 80px 20px;position:relative;z-index:1;display:flex;align-items:center;justify-content:center}
+.dash{width:100%;max-width:540px;background:rgba(8,18,36,.85);border:1px solid var(--border);border-radius:16px;overflow:hidden;backdrop-filter:blur(16px);box-shadow:0 0 0 1px rgba(59,153,245,.1),0 32px 80px rgba(0,0,0,.6),0 0 100px rgba(59,153,245,.07)}
+.dash-bar{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;border-bottom:1px solid var(--border)}
+.dash-dots{display:flex;gap:6px}
+.dash-dots span{width:10px;height:10px;border-radius:50%}
+.dash-dots span:nth-child(1){background:#ff5f57}
+.dash-dots span:nth-child(2){background:#febc2e}
+.dash-dots span:nth-child(3){background:#28c840}
+.dash-label{font-size:.72rem;color:var(--text-muted)}
+.dash-body{display:grid;grid-template-columns:170px 1fr;min-height:320px}
+.dash-side{border-right:1px solid var(--border);padding:16px 0}
+.dash-nav{display:flex;align-items:center;gap:9px;padding:9px 18px;font-size:.75rem;color:var(--text-muted);cursor:default}
+.dash-nav.on{background:rgba(59,153,245,.1);color:var(--blue-400);border-right:2px solid var(--blue-500)}
+.nav-sq{width:12px;height:12px;border-radius:3px;background:currentColor;opacity:.4}
+.dash-main{padding:18px}
+.dash-eyebrow{font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
+.chart{height:76px;display:flex;align-items:flex-end;gap:3px;margin-bottom:14px}
+.bar{flex:1;border-radius:3px 3px 0 0;transform-origin:bottom;animation:grow .9s ease-out forwards}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.kpi{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;padding:10px}
+.kpi-v{font-size:1rem;font-weight:700;margin-bottom:2px}
+.kpi-l{font-size:.62rem;color:var(--text-muted)}
+.activity{display:flex;flex-direction:column;gap:7px}
+.act-row{display:flex;align-items:center;gap:8px;font-size:.7rem;color:var(--text-muted)}
+.act-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* logos */
+.logos-bar{position:relative;z-index:1;padding:28px 80px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:48px;overflow:hidden}
+.logos-lbl{font-size:.72rem;color:var(--text-muted);white-space:nowrap;flex-shrink:0}
+.logos-track{overflow:hidden;flex:1;mask-image:linear-gradient(90deg,transparent,black 8%,black 92%,transparent)}
+.logos-inner{display:flex;gap:56px;animation:ticker 22s linear infinite;width:max-content}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.logo-item{font-size:.85rem;font-weight:700;color:var(--text-muted);opacity:.45;white-space:nowrap;letter-spacing:-.01em}
+
+/* sections */
+.section{padding:100px 80px;position:relative}
+.sec-head{text-align:center;margin-bottom:64px}
+.eyebrow{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--blue-400);margin-bottom:14px}
+.sec-title{font-size:clamp(1.7rem,3vw,2.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-bottom:14px}
+.sec-desc{font-size:.95rem;color:var(--text-secondary);max-width:540px;margin:0 auto;line-height:1.7}
+
+/* features grid */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.feat-card{background:var(--bg-dark);padding:36px;transition:background .25s}
+.feat-card:hover{background:rgba(59,153,245,.04)}
+.feat-icon{width:46px;height:46px;border-radius:11px;background:rgba(59,153,245,.1);border:1px solid rgba(59,153,245,.2);display:grid;place-items:center;margin-bottom:18px}
+.feat-icon svg{width:20px;height:20px;stroke:var(--blue-400);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.feat-name{font-size:.95rem;font-weight:700;color:var(--text-primary);margin-bottom:8px;letter-spacing:-.01em}
+.feat-desc{font-size:.84rem;color:var(--text-secondary);line-height:1.6}
+
+/* how it works */
+.hiw{padding:100px 80px;background:linear-gradient(180deg,transparent,rgba(59,153,245,.03) 50%,transparent)}
+.hiw-grid{display:grid;grid-template-columns:1fr 2fr;gap:72px;align-items:start}
+.step-list{display:flex;flex-direction:column;gap:4px;position:sticky;top:100px}
+.step-row{display:flex;align-items:flex-start;gap:14px;padding:20px;border-radius:12px;cursor:pointer;transition:background .2s;border:1px solid transparent}
+.step-row.on{background:rgba(59,153,245,.08);border-color:rgba(59,153,245,.2)}
+.step-num{width:30px;height:30px;border-radius:7px;background:var(--bg-card);border:1px solid var(--border);display:grid;place-items:center;font-size:.75rem;font-weight:700;color:var(--text-muted);flex-shrink:0;transition:all .2s}
+.step-row.on .step-num{background:var(--blue-500);border-color:var(--blue-500);color:#fff}
+.step-txt h4{font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:3px}
+.step-txt p{font-size:.78rem;color:var(--text-muted)}
+.step-visual{background:rgba(8,18,36,.7);border:1px solid var(--border);border-radius:16px;overflow:hidden;aspect-ratio:4/3;position:relative}
+.step-visual img{width:100%;height:100%;object-fit:cover;opacity:.55;display:block}
+.step-caption{position:absolute;inset:0;background:linear-gradient(135deg,rgba(59,153,245,.08),transparent);display:flex;align-items:flex-end;padding:28px}
+.caption-box{background:rgba(8,18,36,.92);border:1px solid var(--border);border-radius:12px;padding:18px 22px;backdrop-filter:blur(10px);max-width:360px}
+.caption-box h3{font-size:.95rem;font-weight:700;margin-bottom:6px}
+.caption-box p{font-size:.8rem;color:var(--text-secondary);line-height:1.55}
+
+/* pricing */
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:1060px;margin:0 auto}
+.price-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:34px;position:relative;transition:border-color .3s}
+.price-card:hover{border-color:var(--border-bright)}
+.price-card.hot{background:linear-gradient(135deg,rgba(59,153,245,.08),rgba(0,212,255,.04));border-color:rgba(59,153,245,.28)}
+.price-card.hot::before{content:'Most Popular';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--blue-500),var(--accent));color:#fff;font-size:.68rem;font-weight:700;padding:4px 14px;border-radius:100px;letter-spacing:.05em;white-space:nowrap}
+.plan-name{font-size:.78rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px}
+.plan-price{display:flex;align-items:flex-start;gap:3px;margin-bottom:8px}
+.p-cur{font-size:1.1rem;font-weight:700;color:var(--text-secondary);margin-top:5px}
+.p-amt{font-size:2.8rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.p-per{font-size:.78rem;color:var(--text-muted);align-self:flex-end;margin-bottom:6px}
+.plan-blurb{font-size:.83rem;color:var(--text-secondary);margin-bottom:24px;line-height:1.5}
+.plan-feats{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.plan-feats li{display:flex;align-items:center;gap:9px;font-size:.83rem;color:var(--text-secondary)}
+.chk{width:17px;height:17px;border-radius:50%;background:rgba(59,153,245,.12);border:1px solid rgba(59,153,245,.3);display:grid;place-items:center;flex-shrink:0;color:var(--blue-400);font-size:.58rem}
+.plan-btn{width:100%;padding:11px;border-radius:8px;font-size:.84rem;font-weight:600;cursor:pointer;transition:all .2s;border:1px solid var(--border);background:transparent;color:var(--text-primary)}
+.plan-btn:hover{border-color:var(--border-bright);background:rgba(59,153,245,.05)}
+.plan-btn.hot{background:linear-gradient(135deg,var(--blue-500),var(--accent));border:none;color:#fff}
+.plan-btn.hot:hover{opacity:.9}
+
+/* testimonials */
+.testi-section{padding:100px 80px;background:linear-gradient(180deg,transparent,rgba(59,153,245,.025),transparent)}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.testi-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:26px;transition:border-color .3s,transform .3s}
+.testi-card:hover{border-color:var(--border-bright);transform:translateY(-4px)}
+.stars{color:#fbbf24;font-size:.8rem;margin-bottom:14px;letter-spacing:2px}
+.testi-quote{font-size:.875rem;color:var(--text-secondary);line-height:1.7;margin-bottom:18px}
+.testi-author{display:flex;align-items:center;gap:11px}
+.t-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--border)}
+.t-name{font-size:.83rem;font-weight:600;color:var(--text-primary)}
+.t-role{font-size:.72rem;color:var(--text-muted)}
+
+/* cta */
+.cta-wrap{padding:60px 80px}
+.cta-box{background:linear-gradient(135deg,rgba(59,153,245,.1),rgba(0,212,255,.05));border:1px solid rgba(59,153,245,.22);border-radius:22px;padding:80px;text-align:center;position:relative;overflow:hidden}
+.cta-box::before{content:'';position:absolute;width:480px;height:480px;background:radial-gradient(circle,rgba(59,153,245,.14),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.cta-box h2{font-size:clamp(1.7rem,3vw,2.9rem);font-weight:800;letter-spacing:-.03em;margin-bottom:14px;position:relative}
+.cta-box p{font-size:.95rem;color:var(--text-secondary);max-width:480px;margin:0 auto 32px;line-height:1.7;position:relative}
+.cta-btns{display:flex;align-items:center;justify-content:center;gap:14px;position:relative}
+
+/* footer */
+footer{border-top:1px solid var(--border);padding:60px 80px 36px}
+.foot-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:56px;margin-bottom:44px}
+.foot-brand p{font-size:.84rem;color:var(--text-muted);margin-top:12px;line-height:1.6;max-width:270px}
+.foot-col h5{font-size:.72rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px}
+.foot-links{list-style:none;display:flex;flex-direction:column;gap:9px}
+.foot-links a{font-size:.84rem;color:var(--text-muted);text-decoration:none;transition:color .2s}
+.foot-links a:hover{color:var(--text-secondary)}
+.foot-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:22px;border-top:1px solid var(--border);font-size:.78rem;color:var(--text-muted)}
+.socials{display:flex;gap:10px}
+.soc{width:30px;height:30px;border:1px solid var(--border);border-radius:7px;display:grid;place-items:center;color:var(--text-muted);text-decoration:none;font-size:.72rem;transition:all .2s}
+.soc:hover{border-color:var(--border-bright);color:var(--blue-400)}
+
+/* animations */
+.fade-up{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.fade-up.vis{opacity:1;transform:translateY(0)}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .hero-visual{display:none}
+  .hero-content{padding:60px 28px}
+  .section,.hiw,.cta-wrap,.testi-section{padding:60px 28px}
+  .feat-grid,.price-grid,.testi-grid{grid-template-columns:1fr}
+  .hiw-grid{grid-template-columns:1fr}
+  nav{padding:0 24px}
+  .nav-links{display:none}
+  .foot-top{grid-template-columns:1fr;gap:28px}
+  footer{padding:44px 28px 28px}
+  .cta-box{padding:44px 28px}
+  .logos-bar{padding:22px 28px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="logo-mark">⚡</div>
+    Nexus
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#hiw">How it works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#customers">Customers</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="#" class="btn btn-ghost">Sign in</a>
+    <a href="#" class="btn btn-primary">Start free →</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="grid-bg"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Now in public beta — 12,000+ teams onboarded
+    </div>
+    <h1 class="hero-title">
+      Automate your<br>
+      <span class="grad">entire workflow</span><br>
+      in minutes.
+    </h1>
+    <p class="hero-desc">
+      Nexus connects your tools, eliminates manual work, and gives your team the clarity to move fast — without breaking things.
+    </p>
+    <div class="hero-actions">
+      <a href="#" class="btn btn-primary btn-lg">Get started free</a>
+      <a href="#" class="btn btn-ghost btn-lg">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+        Watch demo
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-val">98%</div><div class="stat-lbl">Uptime SLA</div></div>
+      <div><div class="stat-val">12k+</div><div class="stat-lbl">Teams onboarded</div></div>
+      <div><div class="stat-val">4.9★</div><div class="stat-lbl">G2 rating</div></div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="dash">
+      <div class="dash-bar">
+        <div class="dash-dots"><span></span><span></span><span></span></div>
+        <span class="dash-label">Nexus Dashboard</span>
+        <span class="dash-label">v2.4.1</span>
+      </div>
+      <div class="dash-body">
+        <div class="dash-side">
+          <div class="dash-nav on"><div class="nav-sq"></div>Overview</div>
+          <div class="dash-nav"><div class="nav-sq"></div>Workflows</div>
+          <div class="dash-nav"><div class="nav-sq"></div>Integrations</div>
+          <div class="dash-nav"><div class="nav-sq"></div>Analytics</div>
+          <div class="dash-nav"><div class="nav-sq"></div>Settings</div>
+        </div>
+        <div class="dash-main">
+          <div class="dash-eyebrow">Performance — Nov 2024</div>
+          <div class="chart" id="mockChart"></div>
+          <div class="kpis">
+            <div class="kpi"><div class="kpi-v" style="color:var(--accent)">2,847</div><div class="kpi-l">Tasks automated</div></div>
+            <div class="kpi"><div class="kpi-v" style="color:#34d399">94h</div><div class="kpi-l">Time saved</div></div>
+          </div>
+          <div class="activity">
+            <div class="act-row"><div class="act-dot" style="background:var(--blue-400)"></div>Slack → Jira sync completed</div>
+            <div class="act-row"><div class="act-dot" style="background:#34d399"></div>Weekly report generated</div>
+            <div class="act-row"><div class="act-dot" style="background:#a78bfa"></div>3 new integrations connected</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── LOGOS ── -->
+<div class="logos-bar">
+  <span class="logos-lbl">Trusted by teams at</span>
+  <div class="logos-track">
+    <div class="logos-inner">
+      <span class="logo-item">◆ Stripe</span>
+      <span class="logo-item">⬡ Figma</span>
+      <span class="logo-item">◉ Linear</span>
+      <span class="logo-item">⬟ Notion</span>
+      <span class="logo-item">◈ Vercel</span>
+      <span class="logo-item">⬢ Loom</span>
+      <span class="logo-item">◆ Supabase</span>
+      <span class="logo-item">⬡ Retool</span>
+      <span class="logo-item">◆ Stripe</span>
+      <span class="logo-item">⬡ Figma</span>
+      <span class="logo-item">◉ Linear</span>
+      <span class="logo-item">⬟ Notion</span>
+      <span class="logo-item">◈ Vercel</span>
+      <span class="logo-item">⬢ Loom</span>
+      <span class="logo-item">◆ Supabase</span>
+      <span class="logo-item">⬡ Retool</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── FEATURES ── -->
+<section class="section" id="features">
+  <div class="sec-head fade-up">
+    <div class="eyebrow">Features</div>
+    <h2 class="sec-title">Everything you need to<br>scale your operations</h2>
+    <p class="sec-desc">Built for modern teams that move fast and need their tools to keep up.</p>
+  </div>
+  <div class="feat-grid fade-up">
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div class="feat-name">Lightning Automation</div>
+      <p class="feat-desc">Build multi-step workflows in minutes with a visual drag-and-drop editor. Zero code required.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      </div>
+      <div class="feat-name">AI-Powered Insights</div>
+      <p class="feat-desc">Surface patterns and anomalies automatically. Let AI handle analysis so your team can act.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </div>
+      <div class="feat-name">Real-time Dashboards</div>
+      <p class="feat-desc">Track KPIs, monitor workflows, share live reports — all in a single unified view.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="feat-name">Team Collaboration</div>
+      <p class="feat-desc">Role-based access, shared workspaces, and audit logs keep every team member aligned.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      </div>
+      <div class="feat-name">Advanced Analytics</div>
+      <p class="feat-desc">Deep-dive with customizable charts, trend detection, and exportable performance reports.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">
+        <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+      </div>
+      <div class="feat-name">Enterprise Security</div>
+      <p class="feat-desc">SOC 2 Type II certified. SSO, SCIM, and end-to-end encryption included on all plans.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section class="hiw" id="hiw">
+  <div class="sec-head fade-up">
+    <div class="eyebrow">How it works</div>
+    <h2 class="sec-title">Up and running in<br>under 5 minutes</h2>
+  </div>
+  <div class="hiw-grid fade-up">
+    <div class="step-list">
+      <div class="step-row on" onclick="setStep(0,this)">
+        <div class="step-num">1</div>
+        <div class="step-txt"><h4>Connect your tools</h4><p>One-click integrations with 200+ apps</p></div>
+      </div>
+      <div class="step-row" onclick="setStep(1,this)">
+        <div class="step-num">2</div>
+        <div class="step-txt"><h4>Build workflows</h4><p>Visual editor, no code needed</p></div>
+      </div>
+      <div class="step-row" onclick="setStep(2,this)">
+        <div class="step-num">3</div>
+        <div class="step-txt"><h4>Automate & monitor</h4><p>Set it and watch results roll in</p></div>
+      </div>
+      <div class="step-row" onclick="setStep(3,this)">
+        <div class="step-num">4</div>
+        <div class="step-txt"><h4>Scale with confidence</h4><p>Enterprise-ready from day one</p></div>
+      </div>
+    </div>
+    <div class="step-visual">
+      <img id="stepImg" src="https://picsum.photos/seed/saas-integrations/800/600" alt="Product screenshot">
+      <div class="step-caption">
+        <div class="caption-box">
+          <h3 id="stepTitle">Connect your stack</h3>
+          <p id="stepDesc">Integrate with Slack, GitHub, Jira, Salesforce, and 200+ more tools in a single click.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRICING ── -->
+<section class="section" id="pricing">
+  <div class="sec-head fade-up">
+    <div class="eyebrow">Pricing</div>
+    <h2 class="sec-title">Simple, transparent pricing</h2>
+    <p class="sec-desc">Start free. Scale as you grow. No surprises, ever.</p>
+  </div>
+  <div class="price-grid fade-up">
+    <div class="price-card">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price"><span class="p-cur">$</span><span class="p-amt">0</span><span class="p-per">/mo</span></div>
+      <p class="plan-blurb">Perfect for individuals and small teams exploring automation.</p>
+      <ul class="plan-feats">
+        <li><span class="chk">✓</span> Up to 5 workflows</li>
+        <li><span class="chk">✓</span> 3 integrations</li>
+        <li><span class="chk">✓</span> 1,000 tasks/month</li>
+        <li><span class="chk">✓</span> Community support</li>
+      </ul>
+      <button class="plan-btn">Get started free</button>
+    </div>
+    <div class="price-card hot">
+      <div class="plan-name">Pro</div>
+      <div class="plan-price"><span class="p-cur">$</span><span class="p-amt">49</span><span class="p-per">/mo</span></div>
+      <p class="plan-blurb">For growing teams that need more power and flexibility.</p>
+      <ul class="plan-feats">
+        <li><span class="chk">✓</span> Unlimited workflows</li>
+        <li><span class="chk">✓</span> 50+ integrations</li>
+        <li><span class="chk">✓</span> 50,000 tasks/month</li>
+        <li><span class="chk">✓</span> Advanced analytics</li>
+        <li><span class="chk">✓</span> Priority support</li>
+        <li><span class="chk">✓</span> Team collaboration</li>
+      </ul>
+      <button class="plan-btn hot">Start 14-day free trial</button>
+    </div>
+    <div class="price-card">
+      <div class="plan-name">Enterprise</div>
+      <div class="plan-price"><span class="p-amt" style="font-size:2.2rem">Custom</span></div>
+      <p class="plan-blurb">Tailored solutions for large organizations with custom needs.</p>
+      <ul class="plan-feats">
+        <li><span class="chk">✓</span> Everything in Pro</li>
+        <li><span class="chk">✓</span> SSO & SCIM</li>
+        <li><span class="chk">✓</span> Unlimited tasks</li>
+        <li><span class="chk">✓</span> Dedicated CSM</li>
+        <li><span class="chk">✓</span> SLA guarantee</li>
+        <li><span class="chk">✓</span> Custom contracts</li>
+      </ul>
+      <button class="plan-btn">Contact sales</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<section class="testi-section" id="customers">
+  <div class="sec-head fade-up">
+    <div class="eyebrow">Customers</div>
+    <h2 class="sec-title">Loved by teams worldwide</h2>
+    <p class="sec-desc">Don't take our word for it — hear from teams building on Nexus every day.</p>
+  </div>
+  <div class="testi-grid fade-up">
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-quote">"Nexus cut our onboarding time by 60%. What used to take our ops team three days now happens automatically in the background."</p>
+      <div class="testi-author">
+        <img class="t-avatar" src="https://picsum.photos/seed/portrait-woman-1/40/40" alt="Sarah K.">
+        <div><div class="t-name">Sarah Kim</div><div class="t-role">Head of Ops, Stripe</div></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-quote">"The integrations are incredible. We connected our entire stack in an afternoon. The AI suggestions caught issues we'd have missed for weeks."</p>
+      <div class="testi-author">
+        <img class="t-avatar" src="https://picsum.photos/seed/portrait-man-2/40/40" alt="Marcus R.">
+        <div><div class="t-name">Marcus Reid</div><div class="t-role">CTO, Loom</div></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-quote">"Finally a tool that scales with us. We went from 10 to 200 team members and Nexus handled everything without missing a beat."</p>
+      <div class="testi-author">
+        <img class="t-avatar" src="https://picsum.photos/seed/portrait-woman-3/40/40" alt="Priya T.">
+        <div><div class="t-name">Priya Tanner</div><div class="t-role">CEO, Retool</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<div class="cta-wrap">
+  <div class="cta-box fade-up">
+    <h2>Ready to automate<br><span class="grad">everything?</span></h2>
+    <p>Join 12,000+ teams saving hours every week. No credit card required.</p>
+    <div class="cta-btns">
+      <a href="#" class="btn btn-primary btn-lg">Start for free →</a>
+      <a href="#" class="btn btn-ghost btn-lg">Talk to sales</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="foot-top">
+    <div class="foot-brand">
+      <a href="#" class="nav-logo"><div class="logo-mark">⚡</div>Nexus</a>
+      <p>Intelligent workflow automation for modern teams. Build, connect, and automate — without writing a line of code.</p>
+    </div>
+    <div class="foot-col">
+      <h5>Product</h5>
+      <ul class="foot-links">
+        <li><a href="#">Features</a></li>
+        <li><a href="#">Integrations</a></li>
+        <li><a href="#">Pricing</a></li>
+        <li><a href="#">Changelog</a></li>
+        <li><a href="#">Roadmap</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h5>Company</h5>
+      <ul class="foot-links">
+        <li><a href="#">About</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h5>Legal</h5>
+      <ul class="foot-links">
+        <li><a href="#">Privacy</a></li>
+        <li><a href="#">Terms</a></li>
+        <li><a href="#">Security</a></li>
+        <li><a href="#">Cookies</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2024 Nexus, Inc. All rights reserved.</span>
+    <div class="socials">
+      <a href="#" class="soc">𝕏</a>
+      <a href="#" class="soc">in</a>
+      <a href="#" class="soc">gh</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Dashboard chart
+const heights = [35,50,42,65,55,78,60,85,70,90,75,100];
+const colors  = ['rgba(59,153,245,.3)','rgba(59,153,245,.4)','rgba(59,153,245,.5)','rgba(59,153,245,.6)','rgba(0,212,255,.5)','rgba(0,212,255,.65)','rgba(59,153,245,.75)','rgba(59,153,245,.9)','rgba(0,212,255,.9)','rgba(59,153,245,.7)','rgba(59,153,245,.5)','rgba(0,212,255,.6)'];
+const chart = document.getElementById('mockChart');
+heights.forEach((h,i)=>{
+  const b = document.createElement('div');
+  b.className = 'bar';
+  b.style.cssText = `height:${h}%;background:${colors[i]};animation-delay:${i*0.06}s`;
+  chart.appendChild(b);
+});
+
+// Step switcher
+const steps = [
+  {img:'https://picsum.photos/seed/saas-integrations/800/600',  title:'Connect your stack',    desc:'Integrate with Slack, GitHub, Jira, Salesforce, and 200+ more tools in a single click.'},
+  {img:'https://picsum.photos/seed/workflow-builder/800/600',   title:'Build in minutes',       desc:'Drag-and-drop workflow builder with smart templates. Go from idea to automation in under 5 minutes.'},
+  {img:'https://picsum.photos/seed/automation-monitor/800/600', title:'Automate everything',    desc:'Sit back as Nexus handles the repetitive work — triggers, conditions, actions, notifications.'},
+  {img:'https://picsum.photos/seed/enterprise-scale/800/600',   title:'Scale without limits',   desc:'Built on enterprise-grade infrastructure. Handle millions of automations with 99.99% uptime.'}
+];
+function setStep(i, el){
+  document.querySelectorAll('.step-row').forEach(r=>r.classList.remove('on'));
+  el.classList.add('on');
+  const s = steps[i];
+  document.getElementById('stepImg').src  = s.img;
+  document.getElementById('stepTitle').textContent = s.title;
+  document.getElementById('stepDesc').textContent  = s.desc;
+}
+
+// Scroll fade-in
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('vis'); io.unobserve(e.target); } });
+},{threshold:0.1});
+document.querySelectorAll('.fade-up').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
